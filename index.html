@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060d15" />
+  <title>YouTube Premium 订阅各地区定价</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1d29'/%3E%3Cpolygon points='13,10 23,16 13,22' fill='%2394efd8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="shell">
+    <!-- 顶部 Header -->
+    <header class="page-header">
+      <div class="brand">
+        <h1>
+          <span class="brand-strong">YouTube Premium</span>
+          <span class="brand-sub">订阅各地区定价</span>
+        </h1>
+      </div>
+
+      <div class="fx-control">
+        <div class="currency-picker glass-control">
+          <label for="display-currency" class="picker-label">统一币种</label>
+          <select id="display-currency" aria-label="统一显示币种"></select>
+        </div>
+
+        <div class="status-stack">
+          <div id="price-status" class="fx-status" title="价格数据源说明">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="price-status-text">价格更新：加载中…</span>
+          </div>
+          <div id="fx-status" class="fx-status" title="汇率数据源说明">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="fx-status-text">汇率更新：加载中…</span>
+          </div>
+        </div>
+
+        <button id="refresh-fx" type="button" class="refresh-btn glass-control">
+          <svg class="refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span id="refresh-fx-label">刷新数据</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 居中胶囊视图导航 -->
+    <div class="nav-wrap">
+      <nav class="view-tabs glass" aria-label="数据视图切换">
+        <div class="liquid-indicator" id="view-indicator" aria-hidden="true"></div>
+        <button type="button" class="view-tab is-active" data-view="plans">订阅套餐</button>
+        <button type="button" class="view-tab" data-view="compare">人均对比</button>
+        <button type="button" class="view-tab" data-view="rates">汇率</button>
+        <button type="button" class="view-tab" data-view="regions">地区状态</button>
+      </nav>
+    </div>
+
+    <!-- 主工作区 -->
+    <main class="workspace" id="workspace">
+      <!-- 左侧套餐选择侧边栏（仅订阅套餐视图展示） -->
+      <aside class="plan-sidebar glass" id="plan-sidebar" aria-label="套餐类型">
+        <ul class="plan-list" id="plan-list"></ul>
+      </aside>
+
+      <!-- 右侧主内容区 -->
+      <section id="content" class="content-area">
+        <!-- 顶部记录数 + 移动端套餐选择器 + 计费周期切换 -->
+        <div class="content-head">
+          <div class="content-meta">
+            <span id="record-count" class="record-count">0 条记录</span>
+          </div>
+
+          <div class="content-actions">
+            <div class="mobile-plan-wrap glass-control" id="mobile-plan-wrap">
+              <select id="plan-select" aria-label="选择套餐"></select>
+            </div>
+
+            <div class="billing-toggle glass" id="billing-toggle" role="group" aria-label="计费周期">
+              <div class="liquid-indicator" id="billing-indicator" aria-hidden="true"></div>
+              <button type="button" class="billing-btn is-active" data-billing="monthly">月周期</button>
+              <button type="button" class="billing-btn" data-billing="annual" title="官方年付预付套餐（通常相当于买10个月送2个月）">年周期</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 搜索与筛选栏 -->
+        <div class="table-tools" id="table-tools">
+          <div class="search-box glass-control">
+            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="搜索国家、地区或币种"
+              aria-label="搜索国家、地区或币种"
+            />
+            <button id="search-clear" type="button" class="search-clear" aria-label="清空搜索" hidden>×</button>
+            <kbd class="search-kbd" id="search-kbd">/</kbd>
+          </div>
+
+          <div class="filter-group" id="filter-group">
+            <div class="filter-select-wrap glass-control" id="currency-filter-wrap">
+              <select id="currency-filter" aria-label="按币种筛选"></select>
+            </div>
+
+            <div class="filter-select-wrap glass-control" id="secondary-filter-wrap">
+              <select id="secondary-filter" aria-label="二级筛选"></select>
+            </div>
+
+            <button id="clear-filters" type="button" class="clear-filters-btn" disabled>清除筛选</button>
+          </div>
+        </div>
+
+        <!-- 主数据表格 -->
+        <div class="table-card glass" role="region" aria-label="定价数据表格" tabindex="0">
+          <table class="data-table" id="data-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">⊘</div>
+            <p class="empty-text">没有匹配的记录</p>
+            <button id="empty-clear-btn" type="button" class="empty-clear-btn glass-control">清除筛选</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

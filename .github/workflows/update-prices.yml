@@ -1,0 +1,42 @@
+name: Auto Update YouTube Premium Prices
+
+on:
+  schedule:
+    # 每天北京时间 08:00 (UTC 00:00) 自动更新一次各国定价
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest YouTube Premium prices
+        env:
+          # 可选：在仓库 Settings -> Secrets -> Actions 中添加 PROXY_URL_TEMPLATE
+          # 示例：http://username-{COUNTRY}:password@p.webshare.io:80
+          PROXY_URL_TEMPLATE: ${{ secrets.PROXY_URL_TEMPLATE }}
+          FETCH_WORKERS: "8"
+        run: python scripts/fetch_prices.py
+
+      - name: Commit and push updated prices.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet prices.json; then
+            echo "No changes in prices.json"
+          else
+            git add prices.json
+            git commit -m "chore: auto update YouTube Premium prices"
+            git push
+          fi
